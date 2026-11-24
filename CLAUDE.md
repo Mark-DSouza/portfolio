@@ -10,12 +10,12 @@ Mark D'Souza's engineering portfolio + blog at `markdsouza.dev`. Astro 7 (static
 
 ```bash
 bun install          # deps
-bun run dev          # dev server (drafts visible)
+bun run dev          # dev server
 bun run build        # production build → dist/
 bun run typecheck    # astro check
-bun run test         # unit + build tests
+bun run test         # unit + e2e
 bun run test:unit    # comparator unit tests only
-bun run test:build   # build-and-inspect tests only (builds fixtures → dist-test/)
+bun run test:e2e     # Playwright suite against the wrangler-served fixture site
 ```
 
 ## Structure
@@ -24,24 +24,27 @@ bun run test:build   # build-and-inspect tests only (builds fixtures → dist-te
 src/content.config.ts     zod schemas for blog + projects collections
 src/content/{blog,projects}/   real content (markdown, co-located images)
 src/lib/ordering.ts       Featured → Priority desc → date desc comparator (unit-tested)
-src/lib/content.ts        published/draft filtering, tag derivation, project ordering
+src/lib/content.ts        post sorting, tag derivation, project ordering
 src/pages/                landing, blog (+tags), projects, rss.xml, 404
 src/layouts/Layout.astro  head/meta/theme script, header, footer
 tests/unit/               comparator tests
-tests/build/              build-and-inspect over built output
-tests/fixtures/content/   mock content the build tests run against
+tests/e2e/                Playwright suite (journeys, HTTP truths); harness.ts owns the fixture-build protocol
+tests/e2e/guards/         browserless build guards + artifact checks (own Playwright project, runs once)
+tests/fixtures/           mock content the e2e suite builds and serves (plus failing-schema variants); facts.ts holds the hand-transcribed literals specs assert against
 ```
 
 ## Testing model (do not change without discussion)
 
-Two seams, pre-agreed: (1) **build-and-inspect** — tests build fixture content through `buildFixtureSite(variant)` in `tests/build/harness.ts`, then assert hardcoded expectations from the fixture literals; (2) **unit tests** for the ordering comparator. **Tests always use mock fixture data, never real content.** The harness is the single owner of the build env protocol (`NODE_ENV=production`, `CONTENT_DIR`, per-variant `OUT_DIR`/`CACHE_DIR` split, pre-build output wipe) — never spawn `astro build` in a test directly; its why-comments explain the footguns.
+Two seams, pre-agreed (ADR-0003): (1) **e2e** — Playwright builds the fixture content through `buildFixtureSite(variant)` in `tests/e2e/harness.ts`, serves it with `wrangler dev` under the production `wrangler.jsonc` semantics (ADR-0002), and asserts what a visitor experiences in Chromium (desktop + mobile projects) and over HTTP; build-time schema guards and artifact checks (zero emitted JS) live in `tests/e2e/guards/`, a browserless Playwright project scoped by directory so its real-build specs run exactly once. (2) **unit tests** for the ordering comparator. **Tests always use mock fixture data, never real content**, with expectations hardcoded from the fixture literals — the multi-consumer ones transcribed by hand into `tests/fixtures/facts.ts`, never generated from the fixtures (that would make the suite tautological). The harness is the single owner of the build dir protocol (`CONTENT_DIR`, per-variant `OUT_DIR`/`CACHE_DIR` split, pre-build output wipe) — never spawn `astro build` in a test directly; its why-comments explain the footguns. CI (`.github/workflows/ci.yml`: parallel `typecheck`, `test` — unit + e2e — and a real-content `build`) gates every PR to main and every push to main.
 
 ## Behavior invariants (enforced by tests)
 
-- Drafts (`draft: true`) render in dev and on non-`main` Cloudflare Pages branches (`CF_PAGES_BRANCH`), never in production output.
+- Publishing is merging to `main` (ADR-0001): builds are environment-independent, and a WIP post lives on an unmerged branch (its preview deploy shows it because the file is there). A stray `draft:` frontmatter key — or any unrecognized key, schemas are strict — fails the build.
 - Projects order: featured first, then priority (higher first, default 0), then date desc. Featured projects render as landing-page cards.
-- Every tag on a published post gets `/blog/tags/<tag>`; tags are zod-enforced lowercase-kebab.
-- `/rss.xml` carries published posts only in production builds; preview builds include drafts there too (Draft visibility is a property of the build, not of individual routes). Sitemap + robots.txt ship.
+- Every tag on a published post gets `/blog/tags/<tag>`; tags are zod-enforced lowercase-kebab; the blog index lists tags alphabetically.
+- `/rss.xml` carries every post. Sitemap + robots.txt ship.
+- A piece with a Cover emits an absolute, resolvable `og:image`; a piece without one emits none.
+- Rendered calendar dates never shift with the build machine's timezone (fixture builds run at `TZ=Etc/GMT+12` to prove it).
 - **Zero emitted JS files.** The only JavaScript is the inline theme script (dark default on first visit, toggle persisted to localStorage). No React in v1 — adding an island is a spec change, not a convenience.
 
 ## Design
@@ -55,9 +58,9 @@ Restrained synthwave: deep-night base, neon magenta/cyan accents (CSS vars in `s
 - Mark drafts in Obsidian: convert `[[wikilinks]]` and callouts to standard markdown on the way in.
 - Scope boundary: engineering brand only — Flashback Photography (Mark's photography business) never appears here.
 
-## Deploy (Cloudflare Pages)
+## Deploy (Cloudflare Workers)
 
-Build command `bun run build`, output `dist`, pin `BUN_VERSION` env var to the version in `.bun-version` (CI reads that file; the two must move together — nothing enforces it). Custom domain: apex + `www` redirect, wired natively (zone is in the same Cloudflare account). Preview deploys show drafts; production (`main`) excludes them.
+Workers Builds, Git-connected: build `bun run build`, deploy `npx wrangler deploy` (production branch `main`), `npx wrangler versions upload` for non-production branches; `BUN_VERSION` pinned as a dashboard variable to the version in `.bun-version` (CI reads that file; the two must move together — nothing enforces it). `wrangler.jsonc` is **assets-only — no Worker script** (ADR-0002; Cloudflare's autoconfig bot proposed the `@astrojs/cloudflare` SSR adapter and was deliberately rejected), and its `name` must stay `portfolio`, the live worker. Serving semantics are explicit there: auto trailing slashes, styled 404 via `not_found_handling`. Custom domain: `markdsouza.dev` apex (zone in the same account); the workers.dev route is deliberately disabled (SEO). Publishing is merging to `main` (ADR-0001).
 
 ## Deferred (see handoff §6 / issue #1 out-of-scope)
 

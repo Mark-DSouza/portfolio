@@ -4,6 +4,11 @@ dist-test/
 # generated types and content-layer cache
 .astro/
 .astro-test/
+# wrangler local state
+.wrangler/
+# playwright output
+test-results/
+playwright-report/
 
 # dependencies
 node_modules/
@@ -19,6 +24,4 @@ bun-debug.log*
 # macOS-specific files
 .DS_Store
 
-# test fixtures injected at test time — never committed, never deployed
-src/content/**/__fixture__*
 .gstack/
