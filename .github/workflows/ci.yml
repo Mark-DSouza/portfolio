@@ -60,8 +60,9 @@ jobs:
 
       - run: bunx playwright install chromium --with-deps
 
-      # Unit + e2e (the guards project builds the fixture variants itself
-      # through tests/e2e/harness.ts — never real content).
+      # Unit + e2e. Fixture variants are built through tests/e2e/harness.ts
+      # (serve.ts for the e2e site, the guards project for schema variants) —
+      # never real content.
       - run: bun run test
 
       - uses: actions/upload-artifact@v4
@@ -74,8 +75,8 @@ jobs:
   build:
     # Real-content production build. The test suite only ever builds fixture
     # content, so this is the sole pre-merge proof that real posts and case
-    # studies compile (builds are environment-independent — ADR-0001 — so this
-    # is exactly what Workers Builds will produce from main).
+    # studies compile. Builds are environment-independent (ADR-0001), so this
+    # is the same build Workers Builds runs from main, given matching Bun.
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
