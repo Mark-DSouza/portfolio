@@ -12,8 +12,12 @@ on:
   pull_request:
     branches: [main]
 
+# A newer push to a PR supersedes the older run, so PR runs share a per-ref group
+# and cancel. Pushes to main each get their own group (keyed on the commit): every
+# merged commit gets a finished check. A shared group with cancel-in-progress off
+# wouldn't do it — GitHub still cancels a *pending* run when a newer one queues.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: true
 
 permissions:
@@ -30,6 +34,11 @@ jobs:
         with:
           bun-version-file: .bun-version
 
+      # Caches are branch-scoped: PR runs can restore main's cache, but main
+      # can't see a PR's, so main's first run after #25 was cold. Cold is cheap
+      # (~3s); the 4.5-minute installs in #26 were registry/network slowness on
+      # the runner (a sibling job in the same run installed in 3s), not a cache
+      # fault — a warm cache just sidesteps the registry when it's slow.
       - uses: actions/cache@v4
         with:
           path: ~/.bun/install/cache
@@ -58,7 +67,29 @@ jobs:
 
       - run: bun install --frozen-lockfile
 
-      - run: bunx playwright install chromium --with-deps
+      # Browser binaries cached per Playwright version (the cache is useless
+      # across versions, so the lockfile hash would over-invalidate it).
+      - id: playwright-version
+        run: |
+          version=$(bun -p 'require("@playwright/test/package.json").version')
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ steps.playwright-version.outputs.version }}
+
+      # No --with-deps: the ubuntu-latest image already carries Chromium's
+      # system libraries (it ships Google Chrome); in #26 that apt step only
+      # added CJK/Thai fallback fonts and upgrades, yet was nearly all of a
+      # 7-minute install on a slow-mirror day — 35 MB at 86 kB/s. If a runner
+      # image change ever drops a library, Chromium fails at launch with "Host
+      # system is missing dependencies": add `bunx playwright install-deps
+      # chromium` as an unconditional step (a cache hit skips this one).
+      - if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: bunx playwright install chromium
 
       # Unit + e2e. Fixture variants are built through tests/e2e/harness.ts
       # (serve.ts for the e2e site, the guards project for schema variants) —
