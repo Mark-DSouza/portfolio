@@ -4,6 +4,12 @@
 	// makes `wrangler deploy` create a second worker instead of updating it.
 	"name": "portfolio",
 	"compatibility_date": "2026-07-11",
+	// Only markdsouza.dev serves the site. These must live here, not just in
+	// the dashboard: every `wrangler deploy` applies this file, and both default
+	// to on — the workers.dev URL was switched off in the dashboard on
+	// 2026-07-11 and silently came back with a later deploy.
+	"workers_dev": false,
+	"preview_urls": false,
 	// Assets-only: no `main`, no Worker script. The site is fully static
 	// (ADR-0002) — Cloudflare's autoconfig bot proposed the @astrojs/cloudflare
 	// SSR adapter here; that was deliberately rejected.
