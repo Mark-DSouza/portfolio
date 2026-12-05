@@ -17,7 +17,7 @@ A running deployment of a Project on its own `<app>.markdsouza.dev` subdomain, l
 _Avoid_: live site, deployment
 
 **Post**:
-A blog entry at `/blog/<slug>`, authored as markdown (drafted in Obsidian, converted to standard markdown on the way in).
+A blog entry at `/blog/<slug>`, authored as markdown.
 _Avoid_: article, entry
 
 **Draft** (of a Post):

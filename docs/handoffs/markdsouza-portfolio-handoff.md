@@ -100,7 +100,7 @@ markdsouza.dev/blog         → blog index   → /blog/<slug> posts
 
 - **Don't ship a recognizable template** — the single most important design constraint for a portfolio (see §3).
 - **Keep JS minimal** — static Astro by default; React islands only where interactivity is genuinely needed.
-- **Obsidian authoring caveat:** Mark drafts in Obsidian. Plain markdown transfers 1:1, but Obsidian-specific syntax (`[[wikilinks]]`, its callout blocks) is **not** standard markdown — use normal links / MDX components, or convert on the way into the repo.
+- **Obsidian authoring caveat:** Mark drafts in Obsidian. Plain markdown transfers 1:1, but Obsidian-specific syntax (`[[wikilinks]]`, its callout blocks) is **not** standard markdown — use normal links / MDX components, or convert on the way into the repo. *Correction (2026-12-05): Mark doesn't use Obsidian and never has, so this caveat doesn't apply.*
 - **Verify Astro specifics against current docs** — this handoff was written against knowledge with a Jan 2026 cutoff; content-collections config, the Tailwind integration, and adapter/output details may have shifted. You have live doc access; use it.
 
 ---
@@ -108,7 +108,7 @@ markdsouza.dev/blog         → blog index   → /blog/<slug> posts
 ## 8. Author context (for calibration only)
 
 - Experienced full-stack SDE — strong in **Java/Spring Boot** and **React/TypeScript**; fluent in JSX, so the Astro learning curve is minimal.
-- Writes/notes in **Obsidian**; comfortable self-managing cloud infra.
+- Writes/notes in **Obsidian**; comfortable self-managing cloud infra. *Correction (2026-12-05): Mark doesn't use Obsidian. The rest of this line still holds.*
 - **Time-constrained** (active job search + other commitments) — bias toward shipping a clean, working site over gold-plating.
 - Prefers **direct, committed recommendations** with explicit reasoning over hedged option-lists. When a call is genuinely a toss-up, say so and make one.
 
