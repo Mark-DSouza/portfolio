@@ -39,7 +39,7 @@ Two seams, pre-agreed (ADR-0003): (1) **e2e** — Playwright builds the fixture 
 
 ## Behavior invariants (enforced by tests)
 
-- Publishing is merging to `main` (ADR-0001): builds are environment-independent, and a WIP post lives on an unmerged branch (its preview deploy shows it because the file is there). A stray `draft:` frontmatter key — or any unrecognized key, schemas are strict — fails the build.
+- Publishing is merging to `main` (ADR-0001): builds are environment-independent, and a WIP post lives on an unmerged branch and is previewed locally (`bun run dev`, or `bun run build` + `wrangler dev` for the deploy-faithful version). A stray `draft:` frontmatter key — or any unrecognized key, schemas are strict — fails the build.
 - Projects order: featured first, then priority (higher first, default 0), then date desc. Featured projects render as landing-page cards.
 - Every tag on a published post gets `/blog/tags/<tag>`; tags are zod-enforced lowercase-kebab; the blog index lists tags alphabetically.
 - `/rss.xml` carries every post. Sitemap + robots.txt ship.
@@ -60,7 +60,7 @@ Restrained synthwave: deep-night base, neon magenta/cyan accents (CSS vars in `s
 
 ## Deploy (Cloudflare Workers)
 
-Workers Builds, Git-connected: build `bun run build`, deploy `npx wrangler deploy` (production branch `main`), `npx wrangler versions upload` for non-production branches; `BUN_VERSION` pinned as a dashboard variable to the version in `.bun-version` (CI reads that file; the two must move together — nothing enforces it). `wrangler.jsonc` is **assets-only — no Worker script** (ADR-0002; Cloudflare's autoconfig bot proposed the `@astrojs/cloudflare` SSR adapter and was deliberately rejected), and its `name` must stay `portfolio`, the live worker. Serving semantics are explicit there: auto trailing slashes, styled 404 via `not_found_handling`. Custom domain: `markdsouza.dev` apex (zone in the same account); the workers.dev route is deliberately disabled (SEO). Publishing is merging to `main` (ADR-0001).
+Workers Builds, Git-connected: build `bun run build`, deploy `npx wrangler deploy`, triggered only by `main` (non-production branch builds and previews are off — ADR-0001); `BUN_VERSION` pinned as a dashboard variable to the version in `.bun-version` (CI reads that file; the two must move together — nothing enforces it). `wrangler.jsonc` is **assets-only — no Worker script** (ADR-0002; Cloudflare's autoconfig bot proposed the `@astrojs/cloudflare` SSR adapter and was deliberately rejected), and its `name` must stay `portfolio`, the live worker. Serving semantics are explicit there: auto trailing slashes, styled 404 via `not_found_handling`. Custom domain: `markdsouza.dev` apex (zone in the same account); the workers.dev route is deliberately disabled (SEO). Publishing is merging to `main` (ADR-0001).
 
 ## Deferred (see handoff §6 / issue #1 out-of-scope)
 
