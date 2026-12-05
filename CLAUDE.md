@@ -54,13 +54,13 @@ Restrained synthwave: deep-night base, neon magenta/cyan accents (CSS vars in `s
 ## Content rules
 
 - **Real content only — never invent case studies, posts, or claims.** Landing copy and the `the-life-ledger` case study were approved by Mark on 2026-07-10.
-- Launch gate (wiring the custom domain): Mark's first blog post. (Resume PDF and case-study approval are done.)
+- Launched 2026-07-10: the first Post is published and `markdsouza.dev` is live.
 - Mark drafts in Obsidian: convert `[[wikilinks]]` and callouts to standard markdown on the way in.
 - Scope boundary: engineering brand only — Flashback Photography (Mark's photography business) never appears here.
 
 ## Deploy (Cloudflare Workers)
 
-Workers Builds, Git-connected: build `bun run build`, deploy `npx wrangler deploy`, triggered only by `main` (non-production branch builds and previews are off — ADR-0001); `BUN_VERSION` pinned as a dashboard variable to the version in `.bun-version` (CI reads that file; the two must move together — nothing enforces it). `wrangler.jsonc` is **assets-only — no Worker script** (ADR-0002; Cloudflare's autoconfig bot proposed the `@astrojs/cloudflare` SSR adapter and was deliberately rejected), and its `name` must stay `portfolio`, the live worker. Serving semantics are explicit there: auto trailing slashes, styled 404 via `not_found_handling`. Custom domain: `markdsouza.dev` apex (zone in the same account); the workers.dev route is deliberately disabled (SEO). Publishing is merging to `main` (ADR-0001).
+Workers Builds, Git-connected: build `bun run build`, deploy `npx wrangler deploy`, triggered only by `main` (non-production branch builds and previews are off — ADR-0001); `BUN_VERSION` pinned as a dashboard variable to the version in `.bun-version` (CI reads that file; the two must move together — nothing enforces it). `wrangler.jsonc` is **assets-only — no Worker script** (ADR-0002; Cloudflare's autoconfig bot proposed the `@astrojs/cloudflare` SSR adapter and was deliberately rejected), and its `name` must stay `portfolio`, the live worker. Serving semantics are explicit there: auto trailing slashes, styled 404 via `not_found_handling`. Custom domain: `markdsouza.dev` apex (zone in the same account); the workers.dev URL and preview URLs are off (SEO) via `workers_dev`/`preview_urls` in `wrangler.jsonc`, since each deploy re-applies that file over dashboard toggles. Publishing is merging to `main` (ADR-0001).
 
 ## Deferred (see handoff §6 / issue #1 out-of-scope)
 
