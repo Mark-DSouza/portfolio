@@ -25,3 +25,7 @@ bun-debug.log*
 .DS_Store
 
 .gstack/
+
+# Vale: synced style packages (`vale sync`); only the vocabulary is committed
+.vale/styles/*
+!.vale/styles/config/

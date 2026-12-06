@@ -8,6 +8,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "typecheck": "astro check",
+    "lint:prose": "vale --minAlertLevel=warning docs CONTEXT.md",
     "test:unit": "bun test tests/unit",
     "test:e2e": "playwright test",
     "test": "bun run test:unit && bun run test:e2e"

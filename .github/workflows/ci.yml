@@ -126,3 +126,39 @@ jobs:
       - run: bun install --frozen-lockfile
 
       - run: bun run build
+
+  lint-prose:
+    # Prose lint: Vale + the Microsoft Writing Style Guide (issue #31). Only
+    # error-level alerts fail (Vale exits non-zero on errors alone); warnings
+    # print. The binary is first-party and pinned: version from .vale-version,
+    # verified against the release's own checksums. Not the Vale GitHub Action
+    # (needs pull-requests: write, diverges from local runs) nor the npm wrapper.
+    # Bun only runs the package script, so CI and local share one command.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+
+      - name: Install Vale
+        shell: bash
+        run: |
+          version=$(cat .vale-version)
+          archive="vale_${version}_Linux_64-bit.tar.gz"
+          base="https://github.com/vale-cli/vale/releases/download/v${version}"
+          cd "$RUNNER_TEMP"
+          curl -fsSLO "$base/$archive"
+          curl -fsSLO "$base/vale_${version}_checksums.txt"
+          # No matching line → empty input → sha256sum fails, as does a mismatch.
+          grep " ${archive}\$" "vale_${version}_checksums.txt" | sha256sum --check --strict
+          mkdir vale-bin
+          tar -xzf "$archive" -C vale-bin vale
+          echo "$RUNNER_TEMP/vale-bin" >> "$GITHUB_PATH"
+
+      # Fetches the Microsoft package pinned in .vale.ini (gitignored locally).
+      - run: vale sync
+
+      - run: bun run lint:prose
