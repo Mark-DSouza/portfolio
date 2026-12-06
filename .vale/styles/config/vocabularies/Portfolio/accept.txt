@@ -3,6 +3,7 @@ autoconfig
 D'Souza
 Giscus
 heredoc
+Kanban
 PRDs?
 [Ww]ayfinding
 Zod
