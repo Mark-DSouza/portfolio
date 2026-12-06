@@ -38,3 +38,5 @@ The single image representing the piece on index cards, the landing page, and so
 
 **Tag**:
 A lowercase-kebab topic label shared by Posts and Projects. Every tag on a Post has a listing page under `/blog/tags/`.
+
+This is not fine — a planted error.
