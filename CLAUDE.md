@@ -55,7 +55,6 @@ Restrained synthwave: deep-night base, neon magenta/cyan accents (CSS vars in `s
 
 - **Real content only — never invent case studies, posts, or claims.** Landing copy and the `the-life-ledger` case study were approved by Mark on 2026-07-10.
 - Launched 2026-07-10: the first Post is published and `markdsouza.dev` is live.
-- Mark drafts in Obsidian: convert `[[wikilinks]]` and callouts to standard markdown on the way in.
 - Scope boundary: engineering brand only — Flashback Photography (Mark's photography business) never appears here.
 
 ## Deploy (Cloudflare Workers)
