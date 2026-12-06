@@ -1,6 +1,6 @@
 # markdsouza.dev Portfolio
 
-Mark D'Souza's engineering portfolio and blog — the front door for his SDE job search. Engineering brand only; his photography business is a separate brand and never appears here.
+Mark D'Souza's engineering portfolio and blog—the front door for his SDE job search. Engineering brand only; his photography business is a separate brand and never appears here.
 
 ## Language
 
@@ -9,11 +9,11 @@ A piece of Mark's engineering work presented on the site. Every Project has a pu
 _Avoid_: app, work, piece
 
 **Case study**:
-The written page for a Project at `/projects/<slug>` — problem, stack, screenshots, links. The Case study lives on the main site; it is the canonical presentation of a Project.
+The written page for a Project at `/projects/<slug>`—problem, stack, screenshots, links. The Case study lives on the main site; it's the canonical presentation of a Project.
 _Avoid_: project page, write-up
 
 **Demo**:
-A running deployment of a Project on its own `<app>.markdsouza.dev` subdomain, linked from its Case study. Optional — not every Project has one.
+A running deployment of a Project on its own `<app>.markdsouza.dev` subdomain, linked from its Case study. Optional—not every Project has one.
 _Avoid_: live site, deployment
 
 **Post**:
@@ -21,7 +21,7 @@ A blog entry at `/blog/<slug>`, authored as markdown.
 _Avoid_: article, entry
 
 **Draft** (of a Post):
-A Post that exists only on an unmerged branch. Publishing is the act of merging to `main` — there is no draft flag, and a build renders every Post it can see (ADR-0001).
+A Post that exists only on an unmerged branch. Publishing is the act of merging to `main`—there is no draft flag, and a build renders every Post it can see (ADR-0001).
 _Avoid_: unpublished, WIP, draft flag
 
 **Status** (of a Project):
