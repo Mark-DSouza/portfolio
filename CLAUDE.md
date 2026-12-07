@@ -16,6 +16,7 @@ bun run typecheck    # astro check
 bun run test         # unit + e2e
 bun run test:unit    # comparator unit tests only
 bun run test:e2e     # Playwright suite against the wrangler-served fixture site
+bun run lint:prose   # Vale prose lint; needs vale at .vale-version on PATH, then `vale sync` once
 ```
 
 ## Structure
@@ -31,11 +32,13 @@ tests/unit/               comparator tests
 tests/e2e/                Playwright suite (journeys, HTTP truths); harness.ts owns the fixture-build protocol
 tests/e2e/guards/         browserless build guards + artifact checks (own Playwright project, runs once)
 tests/fixtures/           mock content the e2e suite builds and serves (plus failing-schema variants); facts.ts holds the hand-transcribed literals specs assert against
+.vale.ini, .vale-version  Vale config (Vale + Microsoft styles, Microsoft package pinned by release URL) and pinned binary version
+.vale/styles/            synced styles, gitignored, except config/vocabularies/Portfolio/accept.txt (the committed project vocabulary)
 ```
 
 ## Testing model (do not change without discussion)
 
-Two seams, pre-agreed (ADR-0003): (1) **e2e** — Playwright builds the fixture content through `buildFixtureSite(variant)` in `tests/e2e/harness.ts`, serves it with `wrangler dev` under the production `wrangler.jsonc` semantics (ADR-0002), and asserts what a visitor experiences in Chromium (desktop + mobile projects) and over HTTP; build-time schema guards and artifact checks (zero emitted JS) live in `tests/e2e/guards/`, a browserless Playwright project scoped by directory so its real-build specs run exactly once. (2) **unit tests** for the ordering comparator. **Tests always use mock fixture data, never real content**, with expectations hardcoded from the fixture literals — the multi-consumer ones transcribed by hand into `tests/fixtures/facts.ts`, never generated from the fixtures (that would make the suite tautological). The harness is the single owner of the build dir protocol (`CONTENT_DIR`, per-variant `OUT_DIR`/`CACHE_DIR` split, pre-build output wipe) — never spawn `astro build` in a test directly; its why-comments explain the footguns. CI (`.github/workflows/ci.yml`: parallel `typecheck`, `test` — unit + e2e — and a real-content `build`) gates every PR to main and every push to main.
+Two seams, pre-agreed (ADR-0003): (1) **e2e** — Playwright builds the fixture content through `buildFixtureSite(variant)` in `tests/e2e/harness.ts`, serves it with `wrangler dev` under the production `wrangler.jsonc` semantics (ADR-0002), and asserts what a visitor experiences in Chromium (desktop + mobile projects) and over HTTP; build-time schema guards and artifact checks (zero emitted JS) live in `tests/e2e/guards/`, a browserless Playwright project scoped by directory so its real-build specs run exactly once. (2) **unit tests** for the ordering comparator. **Tests always use mock fixture data, never real content**, with expectations hardcoded from the fixture literals — the multi-consumer ones transcribed by hand into `tests/fixtures/facts.ts`, never generated from the fixtures (that would make the suite tautological). The harness is the single owner of the build dir protocol (`CONTENT_DIR`, per-variant `OUT_DIR`/`CACHE_DIR` split, pre-build output wipe) — never spawn `astro build` in a test directly; its why-comments explain the footguns. CI (`.github/workflows/ci.yml`: parallel `typecheck`, `test` — unit + e2e — a real-content `build`, and `lint-prose`, which is a linter over real prose, not a third seam) runs on every PR to main and every push to main. All four are required status checks in the "Protect Default Branches" ruleset, which also requires a PR into `main` and has no bypass actors: a red check blocks the merge, admins included.
 
 ## Behavior invariants (enforced by tests)
 
@@ -56,6 +59,7 @@ Restrained synthwave: deep-night base, neon magenta/cyan accents (CSS vars in `s
 - **Real content only — never invent case studies, posts, or claims.** Landing copy and the `the-life-ledger` case study were approved by Mark on 2026-07-10.
 - Launched 2026-07-10: the first Post is published and `markdsouza.dev` is live.
 - Scope boundary: engineering brand only — Flashback Photography (Mark's photography business) never appears here.
+- **Prose lint (ADR-0004):** Vale checks Posts, Case studies, `docs/` and `CONTEXT.md` (frontmatter `title`/`description` included) against the Microsoft Writing Style Guide; only errors fail CI, warnings are advisory. Close up em dashes (`word—word`). No rule is ever disabled: a legitimate technical term or proper noun the lint flags is one line in the Portfolio `accept.txt`; a real error is fixed, never accepted.
 
 ## Deploy (Cloudflare Workers)
 
