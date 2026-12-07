@@ -16,7 +16,7 @@
   <circle cx="26" cy="23" r="6" fill="#ff5f57"/>
   <circle cx="46" cy="23" r="6" fill="#febc2e"/>
   <circle cx="66" cy="23" r="6" fill="#28c840"/>
-  <text x="480" y="28" text-anchor="middle" fill="#9a94c2" font-size="13">claude — orchestrating kanban-board build</text>
+  <text x="480" y="28" text-anchor="middle" fill="#9a94c2" font-size="13">claude—orchestrating kanban-board build</text>
 
   <!-- header -->
   <text x="40" y="86" fill="#e8e6f5" font-size="16"><tspan fill="#3ee8f0">❯</tspan> <tspan font-weight="700">7 background tasks running</tspan> <tspan fill="#9a94c2">· main thread free</tspan></text>
@@ -69,5 +69,5 @@
 
   <!-- footer hint -->
   <line x1="1" y1="466" x2="959" y2="466" stroke="#2a2450" stroke-width="1.5"/>
-  <text x="40" y="502" fill="#5c5590" font-size="12">@agent to delegate · ctrl+b to background · illustration — not a real screenshot</text>
+  <text x="40" y="502" fill="#5c5590" font-size="12">@agent to delegate · ctrl+b to background · illustration—not a real screenshot</text>
 </svg>
