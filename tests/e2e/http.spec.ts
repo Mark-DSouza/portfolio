@@ -22,23 +22,50 @@ const ogImageOf = (html: string) =>
 test('a covered piece carries a resolvable absolute og:image; an uncovered one carries none', async ({
   request,
 }) => {
-  // Alpha (Post) and flagship (Case study) carry fixture covers.
-  for (const path of [posts.alpha.path, projects.flagship.path]) {
+  // Both Cover formats stay covered: Alpha (Post) keeps a PNG, while the
+  // flagship (Case study) carries an animated GIF. og:image points at the
+  // original asset, so each must resolve to its own format's bytes — checked
+  // via the file signature: \x89PNG… (bytes 1–3 spell "PNG") and GIF8….
+  for (const [path, signature] of [
+    [posts.alpha.path, (b: Buffer) => b.subarray(1, 4).toString() === 'PNG'],
+    [projects.flagship.path, (b: Buffer) => b.subarray(0, 4).toString() === 'GIF8'],
+  ] as const) {
     const ogImage = ogImageOf(await (await request.get(path)).text());
     // Absolute against the production origin: a relative URL is useless to a
     // scraper reading the page off-site.
     expect(ogImage, `og:image on ${path}`).toMatch(/^https:\/\/markdsouza\.dev\//);
-    // The fingerprinted asset path must actually resolve to image bytes —
-    // checked via the PNG signature (\x89PNG…), whose bytes 1–3 spell "PNG".
+    // The fingerprinted asset path must actually resolve to image bytes.
     const asset = await request.get(new URL(ogImage!).pathname);
     expect(asset.status()).toBe(200);
-    expect((await asset.body()).subarray(1, 4).toString()).toBe('PNG');
+    expect(signature(await asset.body()), `og:image bytes on ${path}`).toBe(true);
   }
 
   // Beta has no cover: no og:image may be emitted (a broken/empty one would
   // make scrapers render a dead image instead of falling back to text).
   const beta = await (await request.get(posts.beta.path)).text();
   expect(ogImageOf(beta)).toBeUndefined();
+});
+
+test('an animated GIF Cover still moves on its card after image conversion', async ({
+  request,
+}) => {
+  // The landing page's Featured card for the flagship renders its Cover
+  // through the image pipeline, which re-encodes it. Read the served card
+  // image's src straight out of the card link's markup.
+  const landing = await (await request.get('/')).text();
+  const cardImg = landing.match(
+    new RegExp(`<a href="${projects.flagship.path.replace(/\/$/, '')}/?"[^>]*>\\s*<img[^>]* src="([^"]+)"`),
+  )?.[1];
+  expect(cardImg, 'flagship card image src').toBeDefined();
+
+  const asset = await request.get(cardImg!);
+  expect(asset.status()).toBe(200);
+  const bytes = await asset.body();
+  // A RIFF/WEBP container whose ANIM chunk proves the frames survived;
+  // a flattened conversion would be a still WebP with no ANIM chunk.
+  expect(bytes.subarray(0, 4).toString()).toBe('RIFF');
+  expect(bytes.subarray(8, 12).toString()).toBe('WEBP');
+  expect(bytes.includes('ANIM'), 'WebP carries an ANIM chunk').toBe(true);
 });
 
 test('a full page load issues zero JavaScript requests', async ({ page }) => {

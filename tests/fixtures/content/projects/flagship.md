@@ -8,7 +8,7 @@ featured: true
 priority: 0
 repoUrl: 'https://github.com/example/flagship'
 demoUrl: 'https://flagship.example.com'
-cover: './cover-flagship.png'
+cover: './cover-flagship.gif'
 ---
 
 Flagship case study body. Sentinel: fixture-flagship-body.
