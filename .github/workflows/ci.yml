@@ -158,7 +158,5 @@ jobs:
           tar -xzf "$archive" -C vale-bin vale
           echo "$RUNNER_TEMP/vale-bin" >> "$GITHUB_PATH"
 
-      # Fetches the Microsoft package pinned in .vale.ini (gitignored locally).
-      - run: vale sync
-
+      # Syncs the Microsoft package pinned in .vale.ini, then lints.
       - run: bun run lint:prose

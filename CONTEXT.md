@@ -1,6 +1,6 @@
 # markdsouza.dev Portfolio
 
-Mark D'Souza's engineering portfolio and blog—the front door for his SDE job search. Engineering brand only; his photography business is a separate brand and never appears here.
+Mark D'Souza's engineering portfolio and blog—the front door for Mark's SDE job search. Engineering brand only; Mark's photography business is a separate brand and never appears here.
 
 ## Language
 

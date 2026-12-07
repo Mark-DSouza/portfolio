@@ -72,7 +72,7 @@ markdsouza.dev/blog         → blog index   → /blog/<slug> posts
    - `/blog` index + a `/blog/[slug]` post template.
    - Resume (route or linked PDF) + contact.
 5. **Design pass**—build the distinctive visual identity (see §3 Design; invoke the `frontend-design` skill). Keep interactivity to React islands only where needed.
-6. **Get real content from Mark**—actual project case studies + demo URLs, and initial blog posts. *(He has an in-progress project—a TanStack Start frontend migrating to a Java/Spring Boot back end—as one candidate to feature; confirm the full list with him.)*
+6. **Get real content from Mark**—actual project case studies + demo URLs, and initial blog posts. *(Mark has an in-progress project—a TanStack Start frontend migrating to a Java/Spring Boot back end—as one candidate to feature; confirm the full list with him.)*
 7. **Repo → GitHub**, then create a **Cloudflare Pages** project connected to the repo (build settings in §5).
 8. **Custom domain:** add `markdsouza.dev` in the Pages project (DNS wires up automatically since the zone is in the same Cloudflare account); add `www` and redirect it to the apex. SSL provisions automatically.
 9. **Per-demo subdomains:** stand up each live demo as its own Pages project on an `app.markdsouza.dev`-style subdomain, linked from its case study.
