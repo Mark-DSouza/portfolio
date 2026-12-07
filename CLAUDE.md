@@ -16,7 +16,7 @@ bun run typecheck    # astro check
 bun run test         # unit + e2e
 bun run test:unit    # comparator unit tests only
 bun run test:e2e     # Playwright suite against the wrangler-served fixture site
-bun run lint:prose   # Vale prose lint; needs vale at .vale-version on PATH, then `vale sync` once
+bun run lint:prose   # Vale prose lint (syncs styles first); needs the vale in .vale-version on PATH
 ```
 
 ## Structure
@@ -32,8 +32,7 @@ tests/unit/               comparator tests
 tests/e2e/                Playwright suite (journeys, HTTP truths); harness.ts owns the fixture-build protocol
 tests/e2e/guards/         browserless build guards + artifact checks (own Playwright project, runs once)
 tests/fixtures/           mock content the e2e suite builds and serves (plus failing-schema variants); facts.ts holds the hand-transcribed literals specs assert against
-.vale.ini, .vale-version  Vale config (Vale + Microsoft styles, Microsoft package pinned by release URL) and pinned binary version
-.vale/styles/            synced styles, gitignored except config/, which holds the committed vocabulary (vocabularies/Portfolio/accept.txt)
+.vale/styles/config/     the committed Vale vocabulary (vocabularies/Portfolio/accept.txt); the rest of .vale/styles is synced and gitignored
 ```
 
 ## Testing model (do not change without discussion)
@@ -57,13 +56,12 @@ Restrained synthwave: deep-night base, neon magenta/cyan accents (CSS vars in `s
 ## Content rules
 
 - **Real content only — never invent case studies, posts, or claims.** Landing copy and the `the-life-ledger` case study were approved by Mark on 2026-07-10.
-- Launched 2026-07-10: the first Post is published and `markdsouza.dev` is live.
 - Scope boundary: engineering brand only — Flashback Photography (Mark's photography business) never appears here.
-- **Prose lint (ADR-0004):** Vale checks Posts, Case studies, `docs/` and `CONTEXT.md` (frontmatter `title`/`description` included) against the Microsoft Writing Style Guide; only errors fail CI, warnings are advisory. Close up em dashes (`word—word`). No rule is ever disabled: a legitimate technical term or proper noun the lint flags is one line in the Portfolio `accept.txt`; a real error is fixed, never accepted.
+- **Prose lint (ADR-0004):** covers frontmatter `title`/`description` too. Close up em dashes (`word—word`). When Vale flags a legitimate technical term or proper noun, add it to the Portfolio `accept.txt`; fix a real error; never disable a rule. A Claude Code hook lints each prose file you edit.
 
 ## Deploy (Cloudflare Workers)
 
-Workers Builds, Git-connected: build `bun run build`, deploy `npx wrangler deploy`, triggered only by `main` (non-production branch builds and previews are off — ADR-0001); `BUN_VERSION` pinned as a dashboard variable to the version in `.bun-version` (CI reads that file; the two must move together — nothing enforces it). `wrangler.jsonc` is **assets-only — no Worker script** (ADR-0002; Cloudflare's autoconfig bot proposed the `@astrojs/cloudflare` SSR adapter and was deliberately rejected), and its `name` must stay `portfolio`, the live worker. Serving semantics are explicit there: auto trailing slashes, styled 404 via `not_found_handling`. Custom domain: `markdsouza.dev` apex (zone in the same account); the workers.dev URL and preview URLs are off (SEO) via `workers_dev`/`preview_urls` in `wrangler.jsonc`, since each deploy re-applies that file over dashboard toggles. Publishing is merging to `main` (ADR-0001).
+Assets-only Workers deploy, triggered by merges to `main`. Before changing `wrangler.jsonc`, `.bun-version`, or the Cloudflare setup, read `docs/deploy.md`.
 
 ## Deferred (see handoff §6 / issue #1 out-of-scope)
 
