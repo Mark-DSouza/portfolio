@@ -13,7 +13,7 @@ The written page for a Project at `/projects/<slug>`—problem, stack, screensho
 _Avoid_: project page, write-up
 
 **Demo**:
-A running deployment of a Project on its own `<app>.markdsouza.dev` subdomain, linked from its Case study. Optional—not every Project has one.
+A running deployment of a Project, linked from its Case study. Optional—not every Project has one.
 _Avoid_: live site, deployment
 
 **Post**:
