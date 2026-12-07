@@ -33,7 +33,7 @@ tests/e2e/                Playwright suite (journeys, HTTP truths); harness.ts o
 tests/e2e/guards/         browserless build guards + artifact checks (own Playwright project, runs once)
 tests/fixtures/           mock content the e2e suite builds and serves (plus failing-schema variants); facts.ts holds the hand-transcribed literals specs assert against
 .vale.ini, .vale-version  Vale config (Vale + Microsoft styles, Microsoft package pinned by release URL) and pinned binary version
-.vale/styles/            synced styles, gitignored, except config/vocabularies/Portfolio/accept.txt (the committed project vocabulary)
+.vale/styles/            synced styles, gitignored except config/, which holds the committed vocabulary (vocabularies/Portfolio/accept.txt)
 ```
 
 ## Testing model (do not change without discussion)
