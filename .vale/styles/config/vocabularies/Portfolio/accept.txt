@@ -4,6 +4,10 @@ D'Souza
 Giscus
 heredoc
 Kanban
+[Pp]ixelated
 PRDs?
+[Ss]haders?
+[Ss]ilkscreen(ed)?
 [Ww]ayfinding
+[Ww]ordmarks?
 Zod
