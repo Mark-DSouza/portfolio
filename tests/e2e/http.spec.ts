@@ -19,16 +19,39 @@ test('a mistyped URL answers with a real 404 status carrying the styled page', a
 const ogImageOf = (html: string) =>
   html.match(/<meta property="og:image" content="([^"]+)"/)?.[1];
 
+// The src of the <img> inside the card link to `path` (trailing slash optional).
+const cardImageSrcOf = (html: string, path: string) =>
+  html.match(
+    new RegExp(`<a href="${path.replace(/\/$/, '')}/?"[^>]*>\\s*<img[^>]* src="([^"]+)"`),
+  )?.[1];
+
+// File formats are recognised by the ASCII signature at a fixed byte offset.
+const hasSignature = (bytes: Buffer, offset: number, ascii: string) =>
+  bytes.subarray(offset, offset + ascii.length).toString('latin1') === ascii;
+
+// The FourCCs of a RIFF container's top-level chunks. Each chunk is a 4-byte
+// FourCC, a little-endian uint32 payload size, then the payload padded to an
+// even length; the chunks start after the 12-byte RIFF/size/form header.
+const riffChunkIdsOf = (bytes: Buffer) => {
+  const ids: string[] = [];
+  for (let at = 12; at + 8 <= bytes.length; ) {
+    const size = bytes.readUInt32LE(at + 4);
+    ids.push(bytes.subarray(at, at + 4).toString('latin1'));
+    at += 8 + size + (size % 2);
+  }
+  return ids;
+};
+
 test('a covered piece carries a resolvable absolute og:image; an uncovered one carries none', async ({
   request,
 }) => {
   // Both Cover formats stay covered: Alpha (Post) keeps a PNG, while the
   // flagship (Case study) carries an animated GIF. og:image points at the
   // original asset, so each must resolve to its own format's bytes — checked
-  // via the file signature: \x89PNG… (bytes 1–3 spell "PNG") and GIF8….
-  for (const [path, signature] of [
-    [posts.alpha.path, (b: Buffer) => b.subarray(1, 4).toString() === 'PNG'],
-    [projects.flagship.path, (b: Buffer) => b.subarray(0, 4).toString() === 'GIF8'],
+  // via the file signature.
+  for (const [path, isExpectedFormat] of [
+    [posts.alpha.path, (b: Buffer) => hasSignature(b, 1, 'PNG')],
+    [projects.flagship.path, (b: Buffer) => hasSignature(b, 0, 'GIF8')],
   ] as const) {
     const ogImage = ogImageOf(await (await request.get(path)).text());
     // Absolute against the production origin: a relative URL is useless to a
@@ -37,7 +60,7 @@ test('a covered piece carries a resolvable absolute og:image; an uncovered one c
     // The fingerprinted asset path must actually resolve to image bytes.
     const asset = await request.get(new URL(ogImage!).pathname);
     expect(asset.status()).toBe(200);
-    expect(signature(await asset.body()), `og:image bytes on ${path}`).toBe(true);
+    expect(isExpectedFormat(await asset.body()), `og:image bytes on ${path}`).toBe(true);
   }
 
   // Beta has no cover: no og:image may be emitted (a broken/empty one would
@@ -53,9 +76,7 @@ test('an animated GIF Cover still moves on its card after image conversion', asy
   // through the image pipeline, which re-encodes it. Read the served card
   // image's src straight out of the card link's markup.
   const landing = await (await request.get('/')).text();
-  const cardImg = landing.match(
-    new RegExp(`<a href="${projects.flagship.path.replace(/\/$/, '')}/?"[^>]*>\\s*<img[^>]* src="([^"]+)"`),
-  )?.[1];
+  const cardImg = cardImageSrcOf(landing, projects.flagship.path);
   expect(cardImg, 'flagship card image src').toBeDefined();
 
   const asset = await request.get(cardImg!);
@@ -63,9 +84,9 @@ test('an animated GIF Cover still moves on its card after image conversion', asy
   const bytes = await asset.body();
   // A RIFF/WEBP container whose ANIM chunk proves the frames survived;
   // a flattened conversion would be a still WebP with no ANIM chunk.
-  expect(bytes.subarray(0, 4).toString()).toBe('RIFF');
-  expect(bytes.subarray(8, 12).toString()).toBe('WEBP');
-  expect(bytes.includes('ANIM'), 'WebP carries an ANIM chunk').toBe(true);
+  expect(hasSignature(bytes, 0, 'RIFF'), 'RIFF container').toBe(true);
+  expect(hasSignature(bytes, 8, 'WEBP'), 'WEBP form type').toBe(true);
+  expect(riffChunkIdsOf(bytes), 'WebP chunks').toContain('ANIM');
 });
 
 test('a full page load issues zero JavaScript requests', async ({ page }) => {
