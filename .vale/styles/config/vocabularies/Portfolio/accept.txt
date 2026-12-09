@@ -4,7 +4,7 @@ D'Souza
 Giscus
 heredoc
 Kanban
-pixelated
+[Pp]ixelated
 PRDs?
 [Ss]haders?
 [Ss]ilkscreen(ed)?
